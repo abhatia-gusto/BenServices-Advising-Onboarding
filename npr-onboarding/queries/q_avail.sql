@@ -27,8 +27,7 @@ aux as (
 ),
 clock as (
   select employee_id, reported_date,
-    sum(case when calculation_tags ilike '%regular%' and calculation_tags not ilike '%meal%' then reported_quantity_min end)
-      + coalesce(sum(case when calculation_tags ilike '%overtime%' then reported_quantity_min end),0) paid_mins
+    sum(case when nvl(calculation_tags,'') not ilike '%meal%' then reported_quantity_min end) paid_mins
   from bi.people_analytics_workday_time_tracking
   where reported_date::date between '2026-01-01' and CURRENT_DATE() and in_time is not null
     and (primary_position ilike '%Onboarding Advoca%' or primary_position ilike '%New Plan%' or primary_position ilike '%Benefit%Services%')
